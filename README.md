@@ -10,7 +10,7 @@ It works **completely offline**. There is no install, no account, and no server.
 
 ## Quick start
 
-1. **Download** `check-printer.html`. Use the green **Code → Download ZIP** button on GitHub and unzip it, or open the file and choose **Download raw file**. Keep the `font-license/` folder with it if you plan to share it.
+1. **Download just [`check-printer.html`](https://github.com/wrayclark91/check-printer/blob/main/check-printer.html).** Open that page and click the **Download raw file** button (top-right icon), or right-click → **Save Link As…** on the [raw `check-printer.html` file](https://raw.githubusercontent.com/wrayclark91/check-printer/main/check-printer.html). It is a single self-contained HTML file: the font is embedded, there is nothing to install, and it works offline. Downloading the full ZIP is only needed if you want the source and build script, or if you plan to redistribute the app together with `font-license/`.
 2. **Open** `check-printer.html` by double-clicking it. Chrome or Edge is recommended. Firefox and Safari also work.
 3. **Fill in** the left panel:
    - **Your account:** name or business, address, bank name, routing number, and account number.
@@ -24,6 +24,8 @@ It works **completely offline**. There is no install, no account, and no server.
    - Headers and footers: **off**
 
 Useful buttons: **Fill sample data** shows placeholder values so you can see the layout, and **Clear check fields** clears the payee, amount, and memo for the next check. If **Add 1 to the check # after printing** is checked, the check number goes up automatically.
+
+The app can optionally remember your account details, bank info, check number, and alignment nudges on this computer. Check the **Remember on this computer** boxes to store them in your browser's `localStorage`. Nothing is saved unless you opt in.
 
 ## Recommended check stock
 
