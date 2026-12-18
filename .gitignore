@@ -1,0 +1,12 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+.vscode/
+.idea/
+
+# Never commit real checks, filled-in output, or personal test prints
+*-personal-test.pdf
+private/
+*.local.*

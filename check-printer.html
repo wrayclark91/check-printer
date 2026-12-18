@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Check Printer - print on blank check stock (offline, local only)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  Check Printer: single-file, offline. No network calls. Nothing leaves this computer.
+  Font: GnuMICR (MICR E-13B), Copyright (c) 2000-2003 Eric Sandeen, released under the GNU GPL
+  (see COPYING and README shipped next to this file in ./font-license/). Source: https://github.com/alerque/gnumicr
+  The font is embedded below as base64. It may only be redistributed with its license and source (GnuMICR.raw).
+-->
+<style>
+@font-face{font-family:"GnuMICR";src:url(data:font/ttf;base64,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) format("truetype");}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#e9ecef;font:14px/1.35 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1b1f23}
+#app{display:flex;min-height:100vh}
+.ui{width:400px;flex:none;padding:14px 16px 40px;background:#fff;border-right:1px solid #ccd;overflow-y:auto;height:100vh;position:sticky;top:0}
+.ui h1{font-size:18px;margin:0 0 2px}
+.ui .sub{color:#667;font-size:12px;margin-bottom:10px}
+.ui fieldset{border:1px solid #d5d9de;border-radius:6px;margin:0 0 10px;padding:8px 10px}
+.ui legend{font-weight:600;font-size:12px;padding:0 4px;color:#345}
+.ui label{display:block;font-size:12px;color:#445;margin:6px 0 2px}
+.ui input[type=text],.ui input[type=date],.ui input[type=number],.ui select{width:100%;padding:6px 7px;border:1px solid #b9c0c8;border-radius:4px;font:inherit}
+.ui .row{display:flex;gap:8px}.ui .row>div{flex:1}
+.ui .chk{display:flex;gap:6px;align-items:flex-start;margin:5px 0;font-size:12.5px;color:#1b1f23}
+.ui .chk input{margin-top:3px}
+.ui button{font:inherit;padding:8px 12px;border-radius:6px;border:1px solid #2a5db0;background:#2a6fdb;color:#fff;cursor:pointer;margin:2px 4px 2px 0}
+.ui button.sec{background:#fff;color:#2a5db0}
+.ui button.big{font-weight:600;padding:10px 16px}
+.warn{color:#a15a00;font-size:12px;min-height:1em;margin-top:3px}
+.err{color:#b3261e}
+.words{font-size:12px;padding:6px 7px;background:#f4f6f8;border:1px dashed #b9c0c8;border-radius:4px;min-height:2.6em}
+.small{font-size:11.5px;color:#556}
+details summary{cursor:pointer;font-size:12px;color:#345}
+table.offs{width:100%;font-size:12px;border-collapse:collapse}table.offs td{padding:2px 3px}table.offs input{width:100%;padding:3px 5px;border:1px solid #b9c0c8;border-radius:4px}
+#previewWrap{flex:1;padding:18px;overflow:auto}
+#scaler{transform-origin:top left;position:relative}
+#sheet{position:absolute;left:0;top:0;width:8.5in;height:11in;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.25);overflow:hidden;transform-origin:top left}
+.guide{position:absolute;left:0;width:8.5in;height:3.5in;border:1px dashed #9ab;pointer-events:none}
+.f{position:absolute;white-space:nowrap;overflow:hidden;font:10pt/.2in Arial,"Liberation Sans",Helvetica,sans-serif;color:#000}
+.f .ln{display:block;white-space:nowrap;overflow:hidden;height:.2in;line-height:.2in}
+.f.b{font-weight:bold}
+.f.r{text-align:right}.f.c{text-align:center}
+.wf{display:flex;overflow:hidden;white-space:nowrap}.wf .fill{flex:1;overflow:hidden;white-space:nowrap}.wf .w{flex:none}
+.lab{position:absolute;font:bold 6pt/1.05 Arial,"Liberation Sans",Helvetica,sans-serif;color:#000;white-space:nowrap}
+.rule{position:absolute;background:#000}
+.box{position:absolute;border:1px solid #000}
+.mc{position:absolute;font:12pt/12pt GnuMICR,monospace;text-align:center;color:#000;width:.125in;height:.1667in;white-space:pre}
+.t-box{position:absolute;border:.5pt solid #777}
+.t-lab{position:absolute;font:5.5pt/1 Arial,"Liberation Sans",sans-serif;color:#777;white-space:nowrap}
+.t-line{position:absolute;border-top:.5pt dashed #777}
+.t-solid{position:absolute;background:#555}
+.t-txt{position:absolute;font:8pt/1.25 Arial,"Liberation Sans",sans-serif;color:#444}
+@page{size:8.5in 11in;margin:0}
+@media print{
+  html,body{background:#fff!important;margin:0!important;padding:0!important;height:auto}
+  .ui,.guide{display:none!important}
+  #app{display:block;min-height:0}
+  #previewWrap{padding:0!important;margin:0!important;overflow:visible!important}
+  #scaler{transform:none!important;width:8.5in!important;height:10.98in!important;position:relative;overflow:hidden}
+  #sheet{transform:none!important;box-shadow:none!important;height:10.98in}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<aside class="ui">
+  <h1>Check Printer</h1>
+  <div class="sub">Prints onto blank check stock. Runs entirely in this page; nothing is uploaded. Signature is left blank.</div>
+
+  <fieldset><legend>Your account (printed on every check)</legend>
+    <label for="name">Name / business</label><input type="text" id="name" autocomplete="off">
+    <label for="addr1">Address line 1</label><input type="text" id="addr1" autocomplete="off">
+    <label for="addr2">City, State ZIP</label><input type="text" id="addr2" autocomplete="off">
+    <label for="bank">Bank name</label><input type="text" id="bank" autocomplete="off">
+    <label for="bank2">Bank city / state (optional)</label><input type="text" id="bank2" autocomplete="off">
+    <div class="row">
+      <div><label for="routing">Routing # (9 digits)</label><input type="text" id="routing" inputmode="numeric" maxlength="9" autocomplete="off"></div>
+      <div><label for="acct">Account #</label><input type="text" id="acct" inputmode="numeric" maxlength="20" autocomplete="off"></div>
+    </div>
+    <div class="warn" id="acctWarn"></div>
+  </fieldset>
+
+  <fieldset><legend>This check</legend>
+    <div class="row">
+      <div><label for="checkno">Check #</label><input type="text" id="checkno" inputmode="numeric" maxlength="9"></div>
+      <div><label for="date">Date</label><input type="date" id="date"></div>
+    </div>
+    <label for="payee">Pay to the order of</label><input type="text" id="payee" autocomplete="off">
+    <label for="amount">Amount (numbers)</label><input type="text" id="amount" inputmode="decimal" placeholder="1234.56" autocomplete="off">
+    <label>Amount in words (automatic)</label><div class="words" id="words"></div>
+    <label for="memo">Memo</label><input type="text" id="memo" autocomplete="off">
+  </fieldset>
+
+  <fieldset><legend>Printer &amp; stock</legend>
+    <div class="row">
+      <div><label for="pos">Check position on sheet</label>
+        <select id="pos"><option value="top" selected>Top (check-on-top / voucher)</option><option value="middle">Middle (3 per page)</option><option value="bottom">Bottom (3 per page)</option></select></div>
+      <div><label for="micrStyle">MICR layout</label>
+        <select id="micrStyle"><option value="business" selected>Business (check # at left)</option><option value="personal">Personal (check # after account)</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="dx">Nudge X (mm, + = right)</label><input type="number" id="dx" step="0.1" value="0"></div>
+      <div><label for="dy">Nudge Y (mm, + = down)</label><input type="number" id="dy" step="0.1" value="0"></div>
+    </div>
+    <div class="row">
+      <div><label for="hpct">Horizontal width %</label><input type="number" id="hpct" step="1" min="60" max="110" value="96"></div>
+      <div><label for="hinset">Left inset (in)</label><input type="number" id="hinset" step="0.01" min="0" max="1" value="0.12"></div>
+    </div>
+    <div class="small">Default (96% width, 0.12 in left inset) keeps left-side text at least 0.45 in from the left edge so a printer's unprintable margin doesn't clip it. 100% and 0 = original full-width layout. Vertical positions never change. The MICR line keeps its standard position and spacing.</div>
+    <details style="margin-top:6px"><summary>Per-field nudges (mm)</summary><table class="offs" id="offs"></table></details>
+    <label class="chk"><input type="checkbox" id="optLabels"> Also print the form lines &amp; labels (PAY TO THE ORDER OF, DOLLARS, MEMO, $ box). Leave off if your stock already has them.</label>
+    <label class="chk"><input type="checkbox" id="optStars" checked> Protect amounts with asterisks</label>
+    <label class="chk"><input type="checkbox" id="optTopNo" checked> Print check # at top right</label>
+    <label class="chk"><input type="checkbox" id="optInc" checked> Add 1 to the check # after printing</label>
+  </fieldset>
+
+  <fieldset><legend>Remember on this computer (optional)</legend>
+    <label class="chk"><input type="checkbox" id="remember"> Remember name, address, bank name, check # and settings (browser localStorage only)</label>
+    <label class="chk"><input type="checkbox" id="rememberBank"> Also remember routing &amp; account numbers (stored unencrypted - skip on shared computers)</label>
+  </fieldset>
+
+  <div>
+    <button class="big" id="btnPrint">Print check</button>
+    <button class="sec" id="btnTest">Print alignment test (plain paper)</button>
+  </div>
+  <div style="margin-top:6px">
+    <label class="chk"><input type="checkbox" id="optTest"> Show alignment-test view in preview</label>
+    <button class="sec" id="btnSample">Fill sample data</button>
+    <button class="sec" id="btnClear">Clear check fields</button>
+  </div>
+  <div class="small" style="margin-top:8px">In the print dialog choose: <b>Letter</b>, <b>Scale 100% / Actual size</b>, <b>Margins: None</b>, <b>Headers and footers: off</b>. Load one sheet and print one at a time. Always run the alignment test on plain paper first. For checks the bank scans by magnetic ink, MICR toner is the standard (see notes in the README).</div>
+</aside>
+<main id="previewWrap"><div id="scaler"><div id="sheet"></div></div></main>
+</div>
+
+<script>
+(function(){
+'use strict';
+var CHECK_W=8.5, CHECK_H=3.5;
+var POS_Y={top:0,middle:11/3,bottom:22/3};
+var MICR_PITCH=0.125;            // 8 characters per inch (E-13B)
+var MICR_RIGHT=0.3125;           // right edge of MICR position 1 measured from the check's right edge (5/16 in)
+var MICR_TOP=3.1805;        // top of the 12pt MICR cell, inches from the top of the check (calibrated)
+var SYM={transit:'A',amount:'B',onus:'C',dash:'D'}; // GnuMICR: A=transit, B=amount, C=on-us, D=dash
+var STORE='checkprinter.v1';
+
+var FIELDS=[
+ {id:'name', label:'Name & address', x:.35,y:.28,w:3.0,h:.62},
+ {id:'bank', label:'Bank name', x:3.5,y:.28,w:2.6,h:.42},
+ {id:'ckno', label:'Check # (top right)', x:6.4,y:.28,w:1.75,h:.2},
+ {id:'date', label:'Date', x:6.4,y:.98,w:1.75,h:.2},
+ {id:'payee',label:'Pay to', x:1.45,y:1.42,w:4.75,h:.2},
+ {id:'amount',label:'Amount (numbers)', x:6.5,y:1.43,w:1.6,h:.2},
+ {id:'words',label:'Amount in words', x:.35,y:1.93,w:6.85,h:.2},
+ {id:'memo', label:'Memo', x:.85,y:2.495,w:3.8,h:.2},
+ {id:'micr', label:'MICR line', x:0,y:0,w:CHECK_W,h:.2}
+];
+var offs={}; FIELDS.forEach(function(f){offs[f.id]={x:0,y:0};});
+/* Horizontal layout: x' = leftInset + x*scale ; widths scale; Y untouched. MICR line is exempt (fixed pitch/position). */
+function hScale(){var v=parseFloat($('hpct').value);if(isNaN(v))v=96;return Math.min(110,Math.max(60,v))/100;}
+function hInset(){var v=parseFloat($('hinset').value);if(isNaN(v))v=0.12;return Math.min(1,Math.max(0,v));}
+function hx(x){return hInset()+x*hScale();}
+function hw(w){return w*hScale();}
+
+function $(id){return document.getElementById(id);}
+function mk(parent,cls,text,css){var e=document.createElement('div');if(cls)e.className=cls;if(text!=null)e.textContent=text;if(css)for(var k in css)e.style[k]=css[k];parent.appendChild(e);return e;}
+function inch(v){return v+'in';}
+
+/* ---------- amount in words ---------- */
+var ONES=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+var TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+var SCALES=['','thousand','million','billion'];
+function cap(s){return s.replace(/\b[a-z]/g,function(c){return c.toUpperCase();});}
+function under1000(n){
+  var out=[];
+  if(n>=100){out.push(ONES[Math.floor(n/100)]+' hundred');n%=100;}
+  if(n>=20){var t=TENS[Math.floor(n/10)],o=n%10;out.push(o?t+'-'+ONES[o]:t);}
+  else if(n>0){out.push(ONES[n]);}
+  return out.join(' ');
+}
+function dollarsToWords(d){ // d: non-negative integer as string
+  if(/^0+$/.test(d))return 'zero';
+  var groups=[],s=d.replace(/^0+/,'');
+  while(s.length){groups.unshift(parseInt(s.slice(-3),10));s=s.slice(0,-3);}
+  if(groups.length>SCALES.length)return null;
+  var parts=[];
+  for(var i=0;i<groups.length;i++){
+    var g=groups[i];if(!g)continue;
+    var sc=SCALES[groups.length-1-i];
+    parts.push(under1000(g)+(sc?' '+sc:''));
+  }
+  return parts.join(' ');
+}
+function parseAmount(str){
+  var s=String(str||'').replace(/[$,\s]/g,'');
+  if(!s)return {empty:true};
+  if(!/^\d+(\.\d{1,2})?$/.test(s))return {error:'Enter the amount like 1234.56'};
+  var p=s.split('.'),d=p[0].replace(/^0+(?=\d)/,''),c=((p[1]||'')+'00').slice(0,2);
+  var w=dollarsToWords(d);
+  if(w===null)return {error:'Amount is too large'};
+  return {dollars:d,cents:c,words:cap(w)+' and '+c+'/100',num:d.replace(/\B(?=(\d{3})+(?!\d))/g,',')+'.'+c};
+}
+
+/* ---------- MICR ---------- */
+function routingOK(r){
+  if(!/^\d{9}$/.test(r))return false;
+  var d=r.split('').map(Number);
+  return (3*(d[0]+d[3]+d[6])+7*(d[1]+d[4]+d[7])+(d[2]+d[5]+d[8]))%10===0;
+}
+function micrCells(routing,acct,chk,style){
+  var cells={},warn='';
+  function put(str,endPos){for(var i=0;i<str.length;i++){var p=endPos+(str.length-1-i);cells[p]=str.charAt(i);}}
+  var a=String(acct||'').replace(/[^0-9-]/g,'').replace(/-/g,SYM.dash);
+  var c=String(chk||'').replace(/\D/g,'');
+  var r=String(routing||'').replace(/\D/g,'');
+  if(r)put(SYM.transit+r+SYM.transit,33);           // transit field: positions 33-43
+  if(style==='personal'){
+    var s=a+SYM.onus+(c?' '+c:'');
+    if(a||c)put(s,14);                               // on-us field ends at position 14
+    if(s.length>18)warn='Account + check # is too long for the on-us field.';
+  }else{
+    if(a)put(a+SYM.onus,14);                          // account + on-us symbol, ends at position 14
+    if(a.length>17)warn='Account number is too long for the on-us field (max 17 digits).';
+    if(c)put(SYM.onus+c+SYM.onus,45);                 // auxiliary on-us: check number between on-us symbols, ends at position 45
+  }
+  return {cells:cells,warn:warn};
+}
+
+/* ---------- state ---------- */
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function fmtDate(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?m[2]+'/'+m[3]+'/'+m[1]:'';}
+var test=false;
+
+function fit(el,base,min){var s=base;el.style.fontSize=s+'pt';while(el.scrollWidth>el.clientWidth+0.5&&s>min){s-=0.25;el.style.fontSize=s+'pt';}}
+
+function place(parent,f,cls,extraCss){
+  var o=offs[f.id]||{x:0,y:0};
+  var css={left:inch(hx(f.x)+o.x/25.4),top:inch(f.y+o.y/25.4),width:inch(hw(f.w)),height:inch(f.h)};
+  if(extraCss)for(var k in extraCss)css[k]=extraCss[k];
+  return mk(parent,cls,null,css);
+}
+
+function render(){
+  var sheet=$('sheet');sheet.innerHTML='';
+  var pos=$('pos').value, Y0=POS_Y[pos];
+  var dx=parseFloat($('dx').value)||0, dy=parseFloat($('dy').value)||0;
+  var showTest=$('optTest').checked;
+  var amt=parseAmount($('amount').value);
+  var words=$('words');
+  if(amt.empty){words.textContent='';words.className='words';}
+  else if(amt.error){words.textContent=amt.error;words.className='words err';}
+  else{words.textContent=amt.words+' Dollars';words.className='words';}
+
+  if(!showTest){mk(sheet,'guide',null,{top:inch(Y0)});}
+
+  var g=mk(sheet,null,null,{position:'absolute',left:inch(dx/25.4),top:inch(Y0+dy/25.4),width:inch(CHECK_W),height:inch(CHECK_H)});
+  var useLabels=$('optLabels').checked, stars=$('optStars').checked;
+
+  // --- optional form lines & labels
+  if(useLabels){
+    mk(g,'lab','PAY TO THE',{left:inch(hx(.35)),top:inch(1.43)});mk(g,'lab','ORDER OF',{left:inch(hx(.35)),top:inch(1.52)});
+    mk(g,'rule',null,{left:inch(hx(1.4)),top:inch(1.65),width:inch(hw(4.85)),height:'.75pt'});
+    mk(g,'box',null,{left:inch(hx(6.45)),top:inch(1.36),width:inch(hw(1.7)),height:inch(.3)});
+    mk(g,'lab','$',{left:inch(hx(6.5)),top:inch(1.43),fontSize:'10pt'});
+    mk(g,'rule',null,{left:inch(hx(6.3)),top:inch(1.17),width:inch(hw(1.85)),height:'.75pt'});
+    mk(g,'lab','DATE',{left:inch(hx(6.3)),top:inch(1.2)});
+    mk(g,'rule',null,{left:inch(hx(.35)),top:inch(2.14),width:inch(hw(6.85)),height:'.75pt'});
+    mk(g,'lab','DOLLARS',{left:inch(hx(7.3)),top:inch(2.02),fontSize:'8pt'});
+    mk(g,'lab','MEMO',{left:inch(hx(.35)),top:inch(2.575)});
+    mk(g,'rule',null,{left:inch(hx(.8)),top:inch(2.705),width:inch(hw(3.9)),height:'.75pt'});
+    mk(g,'rule',null,{left:inch(hx(5.1)),top:inch(2.705),width:inch(hw(3.05)),height:'.75pt'});
+    mk(g,'lab','AUTHORIZED SIGNATURE',{left:inch(hx(5.1)),top:inch(2.735)});
+  }
+
+  // --- name & address
+  var nm=place(g,FIELDS[0],'f');
+  [['name','b'],['addr1',''],['addr2','']].forEach(function(p){
+    var v=$(p[0]).value.trim();if(!v)return;
+    var l=mk(nm,'ln '+p[1],v);l.style.fontWeight=p[1]==='b'?'bold':'normal';fit(l,p[1]==='b'?11:10,7);
+  });
+  // --- bank
+  var bk=place(g,FIELDS[1],'f c');
+  [['bank','b'],['bank2','']].forEach(function(p){
+    var v=$(p[0]).value.trim();if(!v)return;
+    var l=mk(bk,'ln',v);l.style.fontWeight=p[1]==='b'?'bold':'normal';l.style.textAlign='center';fit(l,p[1]==='b'?10:9,6.5);
+  });
+  // --- check number (top right)
+  var ckn=$('checkno').value.replace(/\D/g,'');
+  if($('optTopNo').checked&&ckn){var e=place(g,FIELDS[2],'f b r',{fontSize:'12pt'});e.textContent=ckn;}
+  // --- date
+  var dt=fmtDate($('date').value);if(dt){var e2=place(g,FIELDS[3],'f');e2.textContent=dt;}
+  // --- payee
+  var py=$('payee').value.trim();if(py){var e3=place(g,FIELDS[4],'f');e3.textContent=py;fit(e3,11,7);}
+  // --- amount numbers
+  if(amt.num){var e4=place(g,FIELDS[5],'f b r',{fontSize:'11pt'});e4.textContent=stars?'***'+amt.num+'***':amt.num;fit(e4,11,7);}
+  // --- amount in words
+  if(amt.words){
+    var wf=place(g,FIELDS[6],'f wf');
+    var w=document.createElement('span');w.className='w';w.textContent=amt.words;wf.appendChild(w);
+    var fl=document.createElement('span');fl.className='fill';fl.textContent=stars?String.fromCharCode(160,160)+new Array(120).join('*'):'';wf.appendChild(fl);
+    var s=10.5;wf.style.fontSize=s+'pt';while(w.offsetWidth>wf.clientWidth&&s>6.5){s-=0.25;wf.style.fontSize=s+'pt';}
+    if(!stars)wf.lastChild.textContent='';
+    if(stars)wf.lastChild.textContent=String.fromCharCode(160,160)+new Array(120).join('*');
+  }
+  // --- memo
+  var mm=$('memo').value.trim();if(mm){var e5=place(g,FIELDS[7],'f');e5.textContent=mm;fit(e5,10,7);}
+
+  // --- MICR
+  var m=micrCells($('routing').value,$('acct').value,$('checkno').value,$('micrStyle').value);
+  var mo=offs.micr;
+  var any=false;
+  Object.keys(m.cells).forEach(function(k){
+    var p=parseInt(k,10),ch=m.cells[k];any=true;
+    var right=CHECK_W-MICR_RIGHT-(p-1)*MICR_PITCH;
+    mk(g,'mc',ch===' '?'':ch,{left:inch(right-MICR_PITCH+mo.x/25.4),top:inch(MICR_TOP+mo.y/25.4)});
+  });
+  var rw=$('routing').value.replace(/\D/g,'');
+  var msgs=[];
+  if(rw.length&&rw.length!==9)msgs.push('Routing number must be 9 digits.');
+  else if(rw.length===9&&!routingOK(rw))msgs.push('Routing number fails the ABA check-digit test - double-check it.');
+  if(m.warn)msgs.push(m.warn);
+  $('acctWarn').textContent=msgs.join(' ');
+
+  if(showTest)drawTest(sheet,g,Y0,dx,dy);
+  fitPreview();
+}
+
+function drawTest(sheet,g,Y0,dx,dy){
+  // sheet-level (not nudged): where the paper edges / the stock should be
+  mk(sheet,'t-box',null,{left:0,top:inch(Y0),width:inch(CHECK_W-0.01),height:inch(CHECK_H)});
+  mk(sheet,'t-lab','CHECK AREA 8.5 x 3.5 in  (nudge applied: X '+dx+' mm, Y '+dy+' mm)',{left:inch(.1),top:inch(Y0+CHECK_H-.1)});
+  [11/3,22/3].forEach(function(y){mk(sheet,'t-line',null,{left:0,top:inch(y),width:inch(CHECK_W)});});
+  mk(sheet,'t-lab','1/3 page lines (3-per-page stock)',{left:inch(5.9),top:inch(11/3+.02)});
+  // MICR clear band
+  mk(sheet,'t-line',null,{left:0,top:inch(Y0+CHECK_H-.625),width:inch(CHECK_W)});
+  mk(sheet,'t-lab','MICR clear band (bottom 5/8 in)',{left:inch(4.9),top:inch(Y0+CHECK_H-.625-.09)});
+  // field boxes (nudged, inside check group)
+  FIELDS.forEach(function(f){
+    if(f.id==='micr')return;
+    var o=offs[f.id];
+    mk(g,'t-box',null,{left:inch(hx(f.x)+o.x/25.4),top:inch(f.y+o.y/25.4),width:inch(hw(f.w)),height:inch(f.h)});
+    mk(g,'t-lab',f.label,{left:inch(hx(f.x)+o.x/25.4),top:inch(f.y+o.y/25.4-.085)});
+  });
+  // MICR band box (nudged)
+  var mo=offs.micr;
+  mk(g,'t-box',null,{left:inch(0.3+mo.x/25.4),top:inch(MICR_TOP-.02+mo.y/25.4),width:inch(CHECK_W-0.6),height:inch(.2)});
+  // printer safe-margin guides: 0.3 in from left and right edges
+  [0.3,CHECK_W-0.3].forEach(function(x){mk(sheet,'t-line',null,{left:inch(x),top:inch(Y0),width:0,height:inch(CHECK_H),borderTop:'none',borderLeft:'.5pt dashed #c77'});});
+  mk(sheet,'t-lab','0.3 in safe margin',{left:inch(.32),top:inch(Y0+.02)});
+  mk(sheet,'t-lab','width '+(hScale()*100)+'%  left inset '+hInset()+' in',{left:inch(3.6),top:inch(Y0+CHECK_H-.1)});
+  // corner crosshairs on the real paper
+  [[0,Y0],[CHECK_W,Y0],[0,Y0+CHECK_H],[CHECK_W,Y0+CHECK_H]].forEach(function(c){
+    mk(sheet,'t-solid',null,{left:inch(Math.min(Math.max(c[0]-.15,0),CHECK_W-.3)),top:inch(c[1]-0.002),width:inch(.3),height:'.5pt'});
+    mk(sheet,'t-solid',null,{left:inch(Math.min(Math.max(c[0],.002),CHECK_W-.002)),top:inch(c[1]-.15),width:'.5pt',height:inch(.3)});
+  });
+  // rulers and instructions in the stub area
+  var ry=Y0===0?4.0:0.35;
+  mk(sheet,'t-solid',null,{left:inch(1),top:inch(ry),width:inch(6),height:'1pt'});
+  for(var i=0;i<=6;i++){mk(sheet,'t-solid',null,{left:inch(1+i),top:inch(ry-.08),width:'.75pt',height:inch(.16)});mk(sheet,'t-lab',i+' in',{left:inch(1+i-.08),top:inch(ry+.12)});}
+  mk(sheet,'t-txt','This bar must measure exactly 6.00 in on paper. If it does not, the print scale is not 100%.',{left:inch(1),top:inch(ry+.3)});
+  mk(sheet,'t-txt','ALIGNMENT TEST - NOT A CHECK.  Print on plain paper, then lay it on top of a blank check sheet and hold both up to a light.',{left:inch(1),top:inch(ry+.6)});
+  mk(sheet,'t-txt','Move X/Y nudges (mm) until the outline box matches the check edges and the MICR line sits inside the bottom 5/8 in band.',{left:inch(1),top:inch(ry+.82)});
+}
+
+/* ---------- storage ---------- */
+var SAVE_BASIC=['name','addr1','addr2','bank','bank2','checkno','pos','micrStyle','dx','dy','hpct','hinset'];
+var SAVE_CHK=['optLabels','optStars','optTopNo','optInc'];
+function save(){
+  try{
+    if(!$('remember').checked){localStorage.removeItem(STORE);return;}
+    var o={remember:true,rememberBank:$('rememberBank').checked,offs:offs};
+    SAVE_BASIC.forEach(function(k){o[k]=$(k).value;});
+    SAVE_CHK.forEach(function(k){o[k]=$(k).checked;});
+    if($('rememberBank').checked){o.routing=$('routing').value;o.acct=$('acct').value;}
+    localStorage.setItem(STORE,JSON.stringify(o));
+  }catch(e){}
+}
+function load(){
+  try{
+    var o=JSON.parse(localStorage.getItem(STORE)||'null');if(!o)return;
+    $('remember').checked=true;$('rememberBank').checked=!!o.rememberBank;
+    SAVE_BASIC.forEach(function(k){if(o[k]!=null)$(k).value=o[k];});
+    SAVE_CHK.forEach(function(k){if(o[k]!=null)$(k).checked=o[k];});
+    if(o.rememberBank){if(o.routing)$('routing').value=o.routing;if(o.acct)$('acct').value=o.acct;}
+    if(o.offs)Object.keys(o.offs).forEach(function(k){if(offs[k])offs[k]=o.offs[k];});
+  }catch(e){}
+}
+
+/* ---------- UI wiring ---------- */
+function buildOffsTable(){
+  var t=$('offs');t.innerHTML='<tr><td></td><td>X</td><td>Y</td></tr>';
+  FIELDS.forEach(function(f){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td>'+f.label+'</td><td><input type="number" step="0.1" data-f="'+f.id+'" data-a="x"></td><td><input type="number" step="0.1" data-f="'+f.id+'" data-a="y"></td>';
+    t.appendChild(tr);
+  });
+  var ins=t.querySelectorAll('input');
+  for(var i=0;i<ins.length;i++){(function(inp){
+    inp.value=offs[inp.dataset.f][inp.dataset.a];
+    inp.addEventListener('input',function(){offs[inp.dataset.f][inp.dataset.a]=parseFloat(inp.value)||0;save();render();});
+  })(ins[i]);}
+}
+function fitPreview(){
+  var wrap=$('previewWrap'),sc=$('scaler'),sh=$('sheet');
+  var avail=wrap.clientWidth-36;var s=Math.min(1.25,Math.max(.3,avail/(CHECK_W*96)));
+  sh.style.transform='scale('+s+')';
+  sc.style.width=(CHECK_W*96*s)+'px';sc.style.height=(11*96*s)+'px';
+}
+function setSample(){
+  var v={name:'Sample Business LLC',addr1:'123 Example Street',addr2:'Anytown, MA 02100',bank:'Sample Bank',bank2:'Anytown, MA',routing:'000000000',acct:'1234567890',checkno:'1001',payee:'Sample Payee, Inc.',amount:'1234.56',memo:'Invoice 0042'};
+  for(var k in v)$(k).value=v[k];
+  $('date').value=todayISO();
+}
+function bump(){
+  var v=$('checkno').value.replace(/\D/g,'');if(!v)return;
+  var n=String(parseInt(v,10)+1);while(n.length<v.length)n='0'+n;$('checkno').value=n;
+}
+var printing=null;
+function doPrint(asTest){
+  var rw=$('routing').value.replace(/\D/g,'');
+  if(!asTest){
+    if(!$('payee').value.trim()||parseAmount($('amount').value).error||parseAmount($('amount').value).empty){alert('Fill in "Pay to" and a valid amount first.');return;}
+    if(rw&&!routingOK(rw)&&!confirm('The routing number fails the ABA check-digit test. Print anyway?'))return;
+  }
+  var prev=$('optTest').checked;
+  $('optTest').checked=asTest;render();
+  printing={test:asTest,prev:prev};
+  setTimeout(function(){window.print();setTimeout(finishPrint,300);},60);
+}
+function finishPrint(){
+  if(!printing)return;
+  var p=printing;printing=null;
+  if(!p.test&&$('optInc').checked)bump();
+  $('optTest').checked=p.prev;save();render();
+}
+window.addEventListener('afterprint',function(){setTimeout(finishPrint,0);});
+
+function init(){
+  $('date').value=todayISO();$('checkno').value='1001';
+  load();
+  var h=(location.hash||'').replace('#','').split('&');
+  h.forEach(function(p){var kv=p.split('=');
+    if(kv[0]==='sample')setSample();
+    if(kv[0]==='test')$('optTest').checked=true;
+    if(kv[0]==='labels')$('optLabels').checked=true;
+    if(kv[0]==='pos')$('pos').value=kv[1];
+    if(kv[0]==='style')$('micrStyle').value=kv[1];
+  });
+  buildOffsTable();
+  var ids=['name','addr1','addr2','bank','bank2','routing','acct','checkno','date','payee','amount','memo','pos','micrStyle','dx','dy','hpct','hinset','optLabels','optStars','optTopNo','optInc','optTest','remember','rememberBank'];
+  ids.forEach(function(id){var e=$(id);var h=function(){save();render();};e.addEventListener('input',h);e.addEventListener('change',h);});
+  $('btnPrint').addEventListener('click',function(){doPrint(false);});
+  $('btnTest').addEventListener('click',function(){doPrint(true);});
+  $('btnSample').addEventListener('click',function(){setSample();save();render();});
+  $('btnClear').addEventListener('click',function(){['payee','amount','memo'].forEach(function(k){$(k).value='';});save();render();});
+  window.addEventListener('resize',fitPreview);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);
+  render();
+}
+init();
+})();
+</script>
+</body>
+</html>
